@@ -1,0 +1,48 @@
+TAHAP 1 — Membuat Struktur Stack Karakter
+Buatkan class Java bernama StackChar yang mengimplementasikan struktur
+data stack menggunakan array bertipe char.
+
+Ketentuan: - Memiliki atribut top, capacity, dan data - Memiliki
+constructor untuk menentukan ukuran stack - Memiliki method push(),
+pop(), peek(), dan isEmpty() - Jangan gunakan built-in Stack Java -
+Gunakan konsep array manual
+
+TAHAP 2 — Membuat Stack untuk Angka
+Buatkan class Java bernama StackDouble yang mengimplementasikan struktur
+data stack menggunakan array bertipe double.
+
+Ketentuan: - Struktur sama seperti StackChar - Memiliki method push,
+pop, dan isEmpty - Digunakan untuk menyimpan angka saat evaluasi postfix
+
+TAHAP 3 — Membuat Fungsi Prioritas Operator
+
+Buatkan method static bernama precedence(char op) dalam Java yang
+mengembalikan nilai prioritas operator sebagai berikut: - + dan -
+bernilai 1 - * dan / bernilai 2 - ^ bernilai 3 - Selain itu bernilai 0
+
+TAHAP 4 — Membuat Fungsi Pengecekan Operator
+Buatkan method static isOperator(char c) dalam Java yang mengembalikan
+true jika karakter adalah salah satu operator berikut: +, -, *, /, ^
+
+TAHAP 5 — Membuat Algoritma Konversi Infix ke Postfix
+Buatkan method Java bernama infixToPostfix(String expr) yang: -
+Menggunakan StackChar - Membaca ekspresi satu per satu - Jika angka →
+langsung ke output - Jika ‘(’ → push ke stack - Jika ‘)’ → pop sampai
+‘(’ - Jika operator → pop operator dengan prioritas lebih tinggi atau
+sama - Mengembalikan hasil postfix dalam bentuk String - Tambahkan print
+proses agar terlihat langkah konversinya
+
+TAHAP 6 — Membuat Algoritma Evaluasi Postfix
+Buatkan method Java bernama evaluatePostfix(String postfix) yang: -
+Menggunakan StackDouble - Jika angka → push ke stack - Jika operator →
+pop dua angka teratas - Lakukan operasi sesuai operator - Push kembali
+hasilnya - Kembalikan hasil akhir - Tampilkan proses perhitungan di
+layar
+
+TAHAP 7 — Membuat Program Utama
+
+Buatkan method main dalam Java yang: - Menggunakan Scanner untuk input -
+Meminta user memasukkan ekspresi infix tanpa spasi - Memanggil method
+infixToPostfix - Menampilkan hasil postfix - Memanggil evaluatePostfix -
+Menampilkan hasil akhir
+
