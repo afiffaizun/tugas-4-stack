@@ -12,7 +12,7 @@ class StackChar {
     }
 
     public void push(char value) {
-        data[++top] = value;
+        if (top < capacity - 1) data[++top] = value;
     }
 
     public char pop() {
@@ -40,7 +40,7 @@ class StackDouble {
     }
 
     public void push(double value) {
-        data[++top] = value;
+        if (top < capacity - 1) data[++top] = value;
     }
 
     public double pop() {
@@ -52,7 +52,6 @@ class StackDouble {
     }
 }
 
-
 public class tugas_4 {
 
     public static int precedence(char op) {
@@ -62,81 +61,120 @@ public class tugas_4 {
         return 0;
     }
 
-
     public static boolean isOperator(char c) {
         return c == '+' || c == '-' || c == '*' || c == '/' || c == '^';
     }
 
+    public static boolean isDigitOrDot(char c) {
+        return Character.isDigit(c) || c == '.';
+    }
 
     public static String infixToPostfix(String expr) {
-        StackChar stack = new StackChar(expr.length());
+        StackChar stack = new StackChar(expr.length() * 2);
         StringBuilder postfix = new StringBuilder();
 
         System.out.println("\n===== PROSES KONVERSI INFIX KE POSTFIX =====");
 
+        char prev = ' ';
+
         for (int i = 0; i < expr.length(); i++) {
             char ch = expr.charAt(i);
 
-            if (Character.isDigit(ch)) {
-                postfix.append(ch);
-                System.out.println("Output angka: " + ch);
+            if (isDigitOrDot(ch)) {
+                StringBuilder number = new StringBuilder();
+                // Loop untuk membaca semua digit dan titik desimal berturut-turut
+                while (i < expr.length() && isDigitOrDot(expr.charAt(i))) {
+                    number.append(expr.charAt(i));
+                    i++;
+                }
+                i--; // Mundur 1 step karena for-loop akan increment
+                
+                postfix.append(number).append(" ");
+                System.out.println("Output angka: " + number);
+                prev = number.charAt(number.length() - 1);
+                continue;
             }
-            else if (ch == '(') {
+
+            if (ch == '(' && (Character.isDigit(prev) || prev == ')')) {
+                while (!stack.isEmpty() && precedence(stack.peek()) >= precedence('*')) {
+                    char popped = stack.pop();
+                    postfix.append(popped).append(" ");
+                    System.out.println("Pop " + popped + " karena implicit *");
+                }
+                stack.push('*');
+                System.out.println("Push implicit * sebelum '('");
+            }
+
+            if (ch == '(') {
                 stack.push(ch);
                 System.out.println("Push '(' ke stack");
+                prev = ch;
+                continue;
             }
-            else if (ch == ')') {
+
+            if (ch == ')') {
                 while (!stack.isEmpty() && stack.peek() != '(') {
                     char popped = stack.pop();
-                    postfix.append(popped);
+                    postfix.append(popped).append(" ");
                     System.out.println("Pop " + popped + " ke output");
                 }
-                stack.pop(); // Menghapus '('
+                if (!stack.isEmpty()) stack.pop();
                 System.out.println("Pop '(' dari stack");
+                prev = ch;
+                continue;
             }
-            else if (isOperator(ch)) {
-                while (!stack.isEmpty() &&
-                        precedence(stack.peek()) >= precedence(ch)) {
+
+            if (isOperator(ch)) {
+                while (!stack.isEmpty() && precedence(stack.peek()) >= precedence(ch)) {
                     char popped = stack.pop();
-                    postfix.append(popped);
+                    postfix.append(popped).append(" ");
                     System.out.println("Pop " + popped + " karena prioritas lebih tinggi/sama");
                 }
                 stack.push(ch);
                 System.out.println("Push operator: " + ch);
+                prev = ch;
+                continue;
             }
+
+            prev = ch;
         }
 
         while (!stack.isEmpty()) {
             char popped = stack.pop();
-            postfix.append(popped);
+            postfix.append(popped).append(" ");
             System.out.println("Pop sisa " + popped + " ke output");
         }
 
-        return postfix.toString();
+        return postfix.toString().trim();
     }
 
+
     public static double evaluatePostfix(String postfix) {
-        StackDouble stack = new StackDouble(postfix.length());
+        StackDouble stack = new StackDouble(100);
 
         System.out.println("\n===== PROSES EVALUASI POSTFIX =====");
 
-        for (int i = 0; i < postfix.length(); i++) {
-            char ch = postfix.charAt(i);
+        String[] tokens = postfix.split("\\s+");
 
-            if (Character.isDigit(ch)) {
-                stack.push(ch - '0');
-                System.out.println("Push angka: " + ch);
+        for (String token : tokens) {
+            if (token.isEmpty()) continue;
+
+            if (token.matches("-?\\d+(\\.\\d+)?")) {
+                double num = Double.parseDouble(token);
+                stack.push(num);
+                System.out.println("Push angka: " + num);
             }
-            else if (isOperator(ch)) {
+
+
+            else if (token.length() == 1 && isOperator(token.charAt(0))) {
+                char op = token.charAt(0);
                 double b = stack.pop();
                 double a = stack.pop();
 
-                System.out.println("Pop " + b + " dan " + a +
-                        " → Hitung: " + a + " " + ch + " " + b);
+                System.out.println("Pop " + b + " dan " + a + " → Hitung: " + a + " " + op + " " + b);
 
                 double result = 0;
-
-                switch (ch) {
+                switch (op) {
                     case '+': result = a + b; break;
                     case '-': result = a - b; break;
                     case '*': result = a * b; break;
@@ -160,7 +198,7 @@ public class tugas_4 {
         System.out.println("=================================================");
 
         System.out.print("Masukkan ekspresi infix (tanpa spasi): ");
-        String expr = input.nextLine();
+        String expr = input.nextLine().trim();
 
         String postfix = infixToPostfix(expr);
 

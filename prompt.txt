@@ -1,5 +1,5 @@
 TAHAP 1 — Membuat Struktur Stack Karakter
-Buatkan class Java bernama StackChar yang mengimplementasikan struktur
+Buatkan class Java/Python bernama StackChar yang mengimplementasikan struktur
 data stack menggunakan array bertipe char.
 
 Ketentuan: - Memiliki atribut top, capacity, dan data - Memiliki
@@ -40,7 +40,6 @@ hasilnya - Kembalikan hasil akhir - Tampilkan proses perhitungan di
 layar
 
 TAHAP 7 — Membuat Program Utama
-
 Buatkan method main dalam Java yang: - Menggunakan Scanner untuk input -
 Meminta user memasukkan ekspresi infix tanpa spasi - Memanggil method
 infixToPostfix - Menampilkan hasil postfix - Memanggil evaluatePostfix -

@@ -1,171 +1,186 @@
-class Stack:
-    def __init__(self, capacity):
-        self.capacity = capacity
+class StackChar:
+    def __init__(self, size):
         self.data = []
-        self.top = -1
+        self.capacity = size
 
     def push(self, value):
-        if self.top < self.capacity - 1:
+        if len(self.data) < self.capacity:
             self.data.append(value)
-            self.top += 1
-        else:
-            print("Stack Overflow")
 
     def pop(self):
-        if not self.is_empty():
-            self.top -= 1
-            return self.data.pop()
-        else:
-            print("Stack Underflow")
-            return None
+        return self.data.pop()
 
     def peek(self):
-        if not self.is_empty():
-            return self.data[self.top]
-        return None
+        return self.data[-1]
 
     def is_empty(self):
-        return self.top == -1
+        return len(self.data) == 0
+
+
+class StackDouble:
+    def __init__(self, size):
+        self.data = []
+        self.capacity = size
+
+    def push(self, value):
+        if len(self.data) < self.capacity:
+            self.data.append(value)
+
+    def pop(self):
+        return self.data.pop()
+
+    def is_empty(self):
+        return len(self.data) == 0
 
 
 def precedence(op):
-    """
-    Menentukan tingkat prioritas operator
-    """
-    if op in ('+', '-'):
+    if op in ['+', '-']:
         return 1
-    elif op in ('*', '/'):
+    if op in ['*', '/']:
         return 2
-    elif op == '^':
+    if op == '^':
         return 3
     return 0
 
 
-def is_operator(ch):
-    """
-    Mengecek apakah karakter adalah operator
-    """
-    return ch in ['+', '-', '*', '/', '^']
+def is_operator(c):
+    return c in ['+', '-', '*', '/', '^']
 
 
-def infix_to_postfix(expression):
-    """
-    Algoritma:
-    - Jika operand → langsung ke output
-    - Jika '(' → push ke stack
-    - Jika ')' → pop hingga '('
-    - Jika operator → pop operator dengan prioritas >=
-    """
+def is_digit_or_dot(c):
+    return c.isdigit() or c == '.'
 
-    stack = Stack(len(expression))
-    postfix = ""
+
+def infix_to_postfix(expr):
+    stack = StackChar(len(expr) * 2)
+    postfix = []
 
     print("\n===== PROSES KONVERSI INFIX KE POSTFIX =====")
 
-    for ch in expression:
+    prev = ' '
 
-        # Jika operand
-        if ch.isdigit():
-            postfix += ch
-            print(f"Output angka: {ch}")
+    i = 0
+    while i < len(expr):
+        ch = expr[i]
 
-        # Jika tanda kurung buka
-        elif ch == '(':
+        if is_digit_or_dot(ch):
+            number = ""
+            while i < len(expr) and is_digit_or_dot(expr[i]):
+                number += expr[i]
+                i += 1
+
+            postfix.append(number)
+            print("Output angka:", number)
+
+            prev = number[-1]
+            continue
+
+        if ch == '(' and (prev.isdigit() or prev == ')'):
+            while (not stack.is_empty() and 
+                   precedence(stack.peek()) >= precedence('*')):
+                popped = stack.pop()
+                postfix.append(popped)
+                print("Pop", popped, "karena implicit *")
+
+            stack.push('*')
+            print("Push implicit * sebelum '('")
+
+        if ch == '(':
             stack.push(ch)
             print("Push '(' ke stack")
+            prev = ch
+            i += 1
+            continue
 
-        # Jika tanda kurung tutup
-        elif ch == ')':
+        if ch == ')':
             while not stack.is_empty() and stack.peek() != '(':
                 popped = stack.pop()
-                postfix += popped
-                print(f"Pop {popped} ke output")
-            stack.pop()  # Menghapus '('
-            print("Pop '(' dari stack")
+                postfix.append(popped)
+                print("Pop", popped, "ke output")
 
-        # Jika operator
-        elif is_operator(ch):
-            while (not stack.is_empty() and
+            if not stack.is_empty():
+                stack.pop()
+                print("Pop '(' dari stack")
+
+            prev = ch
+            i += 1
+            continue
+
+        if is_operator(ch):
+            while (not stack.is_empty() and 
                    precedence(stack.peek()) >= precedence(ch)):
                 popped = stack.pop()
-                postfix += popped
-                print(f"Pop {popped} karena prioritas lebih tinggi/sama")
+                postfix.append(popped)
+                print("Pop", popped, "karena prioritas lebih tinggi/sama")
 
             stack.push(ch)
-            print(f"Push operator: {ch}")
+            print("Push operator:", ch)
+            prev = ch
+            i += 1
+            continue
 
-    # Pop sisa operator
+        prev = ch
+        i += 1
+
     while not stack.is_empty():
         popped = stack.pop()
-        postfix += popped
-        print(f"Pop sisa {popped} ke output")
+        postfix.append(popped)
+        print("Pop sisa", popped, "ke output")
 
-    return postfix
+    return " ".join(postfix)
 
 
-# ===============================================================
-# EVALUASI POSTFIX
-# ===============================================================
 def evaluate_postfix(postfix):
-    """
-    Algoritma:
-    - Jika operand → push ke stack
-    - Jika operator → pop 2 operand, hitung, push hasil
-    """
-
-    stack = Stack(len(postfix))
+    stack = StackDouble(100)
 
     print("\n===== PROSES EVALUASI POSTFIX =====")
 
-    for ch in postfix:
+    tokens = postfix.split()
 
-        # Jika operand
-        if ch.isdigit():
-            stack.push(int(ch))
-            print(f"Push angka: {ch}")
+    for token in tokens:
+        if token.replace('.', '', 1).isdigit():
+            num = float(token)
+            stack.push(num)
+            print("Push angka:", num)
 
-        # Jika operator
-        elif is_operator(ch):
+        elif len(token) == 1 and is_operator(token):
             b = stack.pop()
             a = stack.pop()
 
-            print(f"Pop {b} dan {a} → Hitung: {a} {ch} {b}")
+            print(f"Pop {b} dan {a} → Hitung: {a} {token} {b}")
 
-            if ch == '+':
+            if token == '+':
                 result = a + b
-            elif ch == '-':
+            elif token == '-':
                 result = a - b
-            elif ch == '*':
+            elif token == '*':
                 result = a * b
-            elif ch == '/':
+            elif token == '/':
                 result = a / b
-            elif ch == '^':
+            elif token == '^':
                 result = a ** b
 
             stack.push(result)
-            print(f"Push hasil: {result}")
+            print("Push hasil:", result)
 
     return stack.pop()
 
 
-# ===============================================================
-# PROGRAM UTAMA
-# ===============================================================
 def main():
     print("=================================================")
     print(" PROGRAM EKSPRESI ARITMATIKA")
     print("=================================================")
 
-    expression = input("Masukkan ekspresi infix (tanpa spasi): ")
+    expr = input("Masukkan ekspresi infix (tanpa spasi): ").strip()
 
-    postfix = infix_to_postfix(expression)
+    postfix = infix_to_postfix(expr)
 
     print("\nPostfix Expression :", postfix)
 
-    result = evaluate_postfix(postfix)
+    hasil = evaluate_postfix(postfix)
 
     print("\n=================================================")
-    print("HASIL AKHIR :", result)
+    print("HASIL AKHIR :", hasil)
     print("=================================================")
 
 
